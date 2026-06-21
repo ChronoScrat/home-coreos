@@ -5,23 +5,39 @@ set -ouex pipefail
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
+# Packages
 
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
+dnf -y install \
+    bootc \
+    cockpit-{files,networkmanager,podman,selinux,system,storaged,machines,sosreport} \
+    firewalld \
+    open-vm-tools \
+    podman \
+    podman-compose \
+    pv \
+    qemu-guest-agent \
+    nano \
+    tmux \
+    wireguard-tools \
+    distrobox \
+    man-db \
+    rclone \
+    samba \
+    samba-usershares \
+    xdg-dbus-proxy \
+    xdg-user-dirs
 
-#### Example for enabling a System Unit File
 
-systemctl enable podman.socket
+dnf -y install --setopt=install_weak_deps=False \
+    tuned \
+    tuned-profiles-atomic
+
+# Post install
+
+sed -i 's/#AutomaticUpdatePolicy.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
+cp -a /etc/firewalld/firewalld-server.conf /etc/firewalld/firewalld.conf
+
+systemctl enable podman.service
+systemctl enable podman-restart.service
